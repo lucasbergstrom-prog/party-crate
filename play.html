@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="theme-color" content="#2A1458">
+<title>Party Crate · Join</title>
+<link rel="stylesheet" href="shared/ui.css">
+<style>
+  body { min-height: 100dvh; background: color-mix(in srgb, var(--accent) 14%, var(--stage)); transition: background .4s; }
+  #app { max-width: 480px; margin: 0 auto; min-height: 100dvh; padding: 16px 16px calc(20px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; }
+  .ph-logo { transform: rotate(-3deg); overflow: visible; margin: 4px 0 10px; }
+  .ph-head { display: flex; justify-content: space-between; align-items: center; min-height: 50px; margin-bottom: 12px; }
+  .ph-head .pill { font-size: 18px; background: var(--accent); }
+  .ph-body { display: flex; flex-direction: column; gap: 12px; }
+  .grow { flex: 1; }
+  .ph-body.center { justify-content: center; }
+  .ph-body .ph-cta { margin-top: auto; }
+  .ph-center { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 10px; padding: 20px 0; }
+  .ph-title { font-size: 30px; line-height: 1.1; }
+  .ph-title.big { font-size: 46px; color: var(--amber); }
+  .ph-sub { font-size: 17px; color: var(--soft); font-weight: 800; text-align: center; }
+  .ph-sub.sm { font-size: 14px; }
+  .ph-hint { font-size: 12px; color: var(--soft); margin-top: -6px; }
+  .ph-field { display: flex; flex-direction: column; gap: 6px; }
+  .ph-prompt { padding: 14px 16px; font-size: 19px; font-weight: 900; line-height: 1.3; transform: rotate(-.6deg); }
+  .ph-choices { display: flex; flex-direction: column; gap: 12px; padding-bottom: 8px; }
+  .ph-choice { background: var(--cream); color: var(--ink); border: 3px solid var(--ink); border-radius: 16px; box-shadow: var(--drop); padding: 14px; font-size: 18px; font-weight: 900; text-align: left; cursor: pointer; display: flex; gap: 12px; align-items: center; min-height: 60px; transition: transform .08s, box-shadow .08s; }
+  .ph-choice:active { transform: translateY(5px); box-shadow: none; }
+  .ph-choice[disabled] { opacity: .45; }
+  .ph-choice img { width: 84px; height: 84px; border-radius: 10px; border: 2px solid var(--ink); background: #fff; flex: none; }
+  .code-in { display: flex; gap: 10px; }
+  .code-in .tile { width: 62px; height: 72px; font-size: 44px; text-align: center; padding: 0; outline: none; caret-color: transparent; }
+  .code-in .tile:focus { background: var(--amber-hi); box-shadow: 0 0 0 4px var(--cream), var(--drop-sm); }
+  .spinner { width: 64px; height: 64px; border-radius: 50%; border: 8px solid var(--panel); border-top-color: var(--amber); animation: spin .8s linear infinite; }
+  .pick-hero { display: flex; flex-direction: column; align-items: center; background: var(--panel); border: 3px solid var(--ink); border-radius: 20px; padding: 10px 10px 12px; box-shadow: var(--drop); }
+  .hero-name { font-size: 28px; line-height: 1; margin-top: 2px; }
+  .pick-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .pick-grid button { background: var(--panel); border: 3px solid transparent; border-radius: 14px; padding: 6px 0; display: flex; justify-content: center; cursor: pointer; min-height: 64px; transition: transform .1s; }
+  .pick-grid button.on { background: var(--amber); border-color: var(--ink); box-shadow: var(--drop-sm); transform: translateY(-2px); }
+  .pick-grid button.taken { opacity: .28; filter: grayscale(.7); }
+  .ph-me { display: flex; align-items: center; gap: 12px; }
+  .vip-chip { color: var(--amber); font-weight: 900; font-size: 14px; }
+  .ph-games { display: flex; flex-direction: column; gap: 10px; }
+  .ph-game { background: var(--gc); color: var(--ink); border: 3px solid var(--ink); border-radius: 16px; box-shadow: var(--drop); padding: 12px 16px; text-align: left; display: flex; flex-direction: column; gap: 2px; cursor: pointer; transition: transform .08s, box-shadow .08s; }
+  .ph-game:active { transform: translateY(5px); box-shadow: none; }
+  .ph-game .d { font-size: 24px; }
+  .ph-game small { font-size: 14px; font-weight: 800; }
+  .mode-toggle { margin-top: 6px; align-self: flex-start; background: var(--ink); color: var(--cream); border-radius: 99px; padding: 4px 12px; font-size: 13px; font-weight: 900; }
+  .react-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .react-btn { font-size: 54px; aspect-ratio: 1.15; background: var(--cream); border: 3px solid var(--ink); border-radius: 22px; box-shadow: var(--drop); cursor: pointer; transition: transform .06s, box-shadow .06s; touch-action: manipulation; }
+  .react-btn:active { transform: translateY(5px) scale(.97); box-shadow: none; }
+  .react-btn small { display: block; font: 800 13px var(--body); color: var(--ink); }
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script type="module" src="play.js"></script>
+</body>
+</html>

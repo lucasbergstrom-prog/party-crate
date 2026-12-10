@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#2A1458">
+<title>Party Crate</title>
+<link rel="stylesheet" href="shared/ui.css">
+<style>
+  body { min-height: 100dvh; display: flex; align-items: center; justify-content: center; overflow-x: hidden; }
+  .burst { position: fixed; left: 50%; top: 50%; width: 2400px; height: 2400px; margin: -1200px 0 0 -1200px; animation: spin 140s linear infinite; z-index: -1; }
+  .wrap { width: min(920px, 100% - 32px); display: flex; flex-direction: column; align-items: center; gap: 28px; padding: 40px 0; text-align: center; }
+  .logo { width: min(620px, 100%); height: auto; overflow: visible; }
+  .lead { font-size: clamp(18px, 2.4vw, 24px); font-weight: 800; color: var(--soft); max-width: 640px; margin: -6px 0 0; }
+  .crew { display: flex; justify-content: center; gap: 4px; flex-wrap: wrap; }
+  .crew svg:nth-child(odd) { animation-delay: -.6s; }
+  .cta { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; width: min(640px, 100%); }
+  .cta .btn { text-decoration: none; text-align: center; font-size: 26px; padding: 18px; }
+  .cta small { display: block; font: 800 14px var(--body); margin-top: 2px; }
+  .games { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; width: 100%; }
+  .g { background: var(--gc); color: var(--ink); border: 3px solid var(--ink); border-radius: 16px; box-shadow: var(--drop); padding: 12px 14px; text-align: left; }
+  .g b { font: 400 21px var(--display); display: block; }
+  .g span { font-size: 13px; font-weight: 800; }
+  .g:nth-child(odd) { transform: rotate(-1deg); } .g:nth-child(even) { transform: rotate(1deg); }
+  .fine { font-size: 13px; color: var(--soft); font-weight: 700; }
+  .fine a { color: var(--cream); }
+  @media (max-width: 560px) { .cta { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<svg class="burst" viewBox="-100 -100 200 200" aria-hidden="true"><g fill="#331A6E" id="rays"></g></svg>
+<div class="wrap">
+  <svg class="logo" viewBox="0 0 250 64" aria-label="party crate">
+    <text x="7" y="52" font-family="Lilita One" font-size="52" fill="#160B2E">party crate</text>
+    <text x="2" y="47" font-family="Lilita One" font-size="52" fill="#FFB21E" stroke="#160B2E" stroke-width="3" paint-order="stroke">party crate</text>
+  </svg>
+  <p class="lead">Five party games for 2–8 friends. One big screen hosts, everyone plays on their phone. Nothing to install.</p>
+  <div class="crew" id="crew"></div>
+  <div class="cta">
+    <a class="btn" id="host" href="host.html">Host a game<small>On the TV or laptop</small></a>
+    <a class="btn alt" id="join" href="play.html">Join a game<small>On your phone</small></a>
+  </div>
+  <div class="games" id="games"></div>
+  <p class="fine">Phones connect straight to the host screen, peer to peer. Testing alone? <a href="host.html?net=local" target="_blank">Open a local test room</a>, then open <a href="play.html?net=local" target="_blank">players</a> in other tabs of this browser.</p>
+</div>
+<script type="module">
+  import { AVATARS, avatarSvg } from './shared/avatars.js';
+  import { GAMES } from './games/index.js';
+  const g = document.getElementById('rays');
+  for (let i = 0; i < 16; i++) {
+    const a = (i / 16) * Math.PI * 2, b = a + Math.PI / 16;
+    const p = document.createElementNS('http://www.w3.org/2000/svg', 'polygon');
+    p.setAttribute('points', `0,0 ${Math.cos(a) * 150},${Math.sin(a) * 150} ${Math.cos(b) * 150},${Math.sin(b) * 150}`);
+    g.appendChild(p);
+  }
+  document.getElementById('crew').innerHTML = AVATARS.map((a) => avatarSvg(a.id, 64, 'bob')).join('');
+  document.getElementById('games').innerHTML = GAMES.map((x) => `<div class="g" style="--gc:${x.color}"><b>${x.name}</b><span>${x.tag}</span></div>`).join('');
+</script>
+</body>
+</html>
