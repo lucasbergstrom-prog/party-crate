@@ -18,6 +18,7 @@
   #hud .code { font-size: 30px; padding: 6px 18px; }
   #mute { position: absolute; left: 36px; bottom: 24px; z-index: 6; background: transparent; border: 0; color: var(--soft); font-weight: 800; font-size: 18px; cursor: pointer; opacity: .7; }
   #mute:hover { opacity: 1; }
+  #netinfo { position: absolute; left: 190px; bottom: 29px; z-index: 6; color: var(--soft); font-weight: 800; font-size: 14px; opacity: .5; }
   .wipe { position: absolute; inset: -40px -200px; z-index: 50; border-left: 12px solid var(--ink); border-right: 12px solid var(--ink); transform: translateX(-105%); pointer-events: none; }
   .wipe.in { animation: wipe-in .33s cubic-bezier(.6,0,.4,1) forwards; }
   .wipe.out { animation: wipe-out .33s cubic-bezier(.6,0,.4,1) forwards; }
@@ -109,6 +110,7 @@
   <div id="main"></div>
   <div id="hud" class="hidden"><span class="lbl">Room</span><span class="sticker code d" id="hud-code"></span></div>
   <button id="mute">Sound on</button>
+  <div id="netinfo"></div>
   <div id="wipe" class="wipe"></div>
 </div>
 <script>

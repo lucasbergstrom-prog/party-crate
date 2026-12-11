@@ -186,6 +186,9 @@ function handleJoin(m, peer) {
   if (!token) return reply('Something went wrong. Reload and try again.');
   let p = byId(token);
   if (p) {
+    // a phone that moved from the relay to a direct connection may still have a join in flight on the
+    // relay; never trade a live direct connection for that late copy
+    if (p.online && p.peer && net.kindOf(p.peer) === 'p2p' && net.kindOf(peer) === 'relay') return;
     if (p.peer && p.peer !== peer) lastSent.delete(p.peer);
     p.peer = peer;
     p.online = true;
@@ -287,7 +290,7 @@ function render() {
 // ---------- lobby
 function joinUrl() {
   const u = new URL('play.html', location.href);
-  if (netMode() === 'local') u.searchParams.set('net', 'local');
+  if (netMode() !== 'auto') u.searchParams.set('net', netMode());
   u.hash = room.code;
   return u.toString();
 }
@@ -438,6 +441,8 @@ async function boot() {
     main.innerHTML = `<div class="boot"><div class="d" style="font-size:64px">Couldn't start the room</div><p style="font-size:28px;max-width:1100px;margin:0 auto">${fix}</p></div>`;
     return;
   }
+  const label = { p2p: 'direct', relay: 'relay', local: 'local tabs' };
+  $('#netinfo').textContent = 'Connection: ' + net.kinds.map((k) => label[k]).join(' + ');
   net.onJoin((peer) => {
     net.send({ t: 'host', code: room.code }, peer);
     if (!byPeer(peer)) lobbyPeers.add(peer);

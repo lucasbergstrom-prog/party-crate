@@ -107,7 +107,8 @@ function pickScreen(s) {
       me.avatar = picked;
       $('#join').disabled = true;
       $('#join').textContent = 'Joining…';
-      send({ t: 'join', token: me.token, name: me.name, avatar: picked });
+      lastJoin = { t: 'join', token: me.token, name: me.name, avatar: picked };
+      send(lastJoin);
     };
   }
   draw();
@@ -199,6 +200,43 @@ function onState(s) {
 }
 
 // ---------------------------------------------------------------- connection
+// The big screen may answer over direct peer-to-peer and over the relay. Prefer direct. If the relay
+// answers first, wait briefly for direct; if direct still isn't there, play over the relay but keep
+// listening for direct a while longer and switch to it quietly when it shows up.
+let viaKind = null;
+let lastJoin = null;
+let relayHost = null;
+let relayWait = null;
+let p2pGiveUp = null;
+function foundHost(from, settle = false) {
+  const kind = net.kindOf(from);
+  if (!viaKind) {
+    if (kind === 'relay' && net.kinds.includes('p2p') && !settle) {
+      relayHost = from;
+      relayWait ??= setTimeout(() => { if (!viaKind && relayHost) foundHost(relayHost, true); }, 2500);
+      return;
+    }
+    viaKind = kind;
+    clearTimeout(relayWait);
+    if (kind === 'p2p') net.only('p2p');
+    else if (net.kinds.includes('p2p')) p2pGiveUp = setTimeout(() => viaKind === 'relay' && net.only('relay'), 20000);
+  } else if (kind !== viaKind) {
+    if (!(kind === 'p2p' && viaKind === 'relay')) return;
+    viaKind = 'p2p'; // upgrade
+    clearTimeout(p2pGiveUp);
+    net.only('p2p');
+  }
+  hostId = from;
+  clearTimeout(hostTimeout);
+  if (saved?.code === code && saved.token === me.token && saved.avatar != null) {
+    send({ t: 'join', token: me.token, name: saved.name, avatar: saved.avatar });
+  } else if (lastJoin) {
+    send(lastJoin); // switched connection while a join was on its way: send it again on this one
+  } else {
+    send({ t: 'hello' }); // anything the host sent while we were still choosing a connection was ignored
+  }
+}
+
 async function start() {
   busy('Finding room ' + code, 'Make sure the big screen is open');
   if (!net) {
@@ -209,16 +247,10 @@ async function start() {
         : "Couldn't connect. Check your internet and try again.");
       return;
     }
+    window.__net = net; // handy for debugging in the console
     net.onMessage((m, from) => {
       if (!m || typeof m !== 'object') return;
-      if (m.t === 'host') {
-        hostId = from;
-        clearTimeout(hostTimeout);
-        if (saved?.code === code && saved.token === me.token && saved.avatar != null) {
-          send({ t: 'join', token: me.token, name: saved.name, avatar: saved.avatar });
-        }
-        return;
-      }
+      if (m.t === 'host') return foundHost(from);
       if (from !== hostId) return;
       if (m.t === 'state') onState(m.s);
       if (m.t === 'err') {
