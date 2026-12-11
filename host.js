@@ -11,8 +11,9 @@ const LETTERS = 'BCDFGHJKLMNPQRSTVWXZ';
 let saved = null;
 try { saved = JSON.parse(sessionStorage.getItem('pc-host') || 'null'); } catch {}
 
+const newCode = () => Array.from({ length: 4 }, () => LETTERS[Math.floor(Math.random() * LETTERS.length)]).join('');
 const room = {
-  code: saved?.code || Array.from({ length: 4 }, () => LETTERS[Math.floor(Math.random() * LETTERS.length)]).join(''),
+  code: saved?.code || newCode(),
   players: (saved?.players || []).map((p) => ({ ...p, peer: null, online: false })),
   vip: saved?.vip || null,
   phase: 'lobby', // lobby | game | results
@@ -431,8 +432,29 @@ addEventListener('pointerdown', unlock, { once: true });
 
 async function boot() {
   main.innerHTML = `<div class="boot d">Opening the crate…</div>`;
+  // Peers that arrive while we check the code; greeted once the room opens.
+  const early = new Set();
   try {
-    net = await connect(room.code);
+    // Codes are random, so another party could already be using this one. Listen quietly for a
+    // moment: any other big screen in the room greets newcomers with {t:'host'}. If one does,
+    // pick a fresh code and try again.
+    for (let tries = 0; ; tries++) {
+      net = await connect(room.code);
+      early.clear();
+      net.onJoin((peer) => early.add(peer));
+      net.onLeave((peer) => early.delete(peer));
+      const taken = await new Promise((res) => {
+        const t = setTimeout(() => res(false), 2500);
+        net.onMessage((m) => { if (m?.t === 'host') { clearTimeout(t); res(true); } });
+      });
+      if (!taken || tries >= 5) break;
+      console.info(`[room] code ${room.code} is in use by another party; picking a new one`);
+      net.only('none'); // leave every connection for that code
+      room.code = newCode();
+      room.players = []; // their phones were connected to the old code
+      room.vip = null;
+      save();
+    }
   } catch (e) {
     console.error(e);
     const fix = e.insecure
@@ -443,19 +465,22 @@ async function boot() {
   }
   const label = { p2p: 'direct', relay: 'relay', local: 'local tabs' };
   $('#netinfo').textContent = 'Connection: ' + net.kinds.map((k) => label[k]).join(' + ');
-  net.onJoin((peer) => {
+  const greet = (peer) => {
     net.send({ t: 'host', code: room.code }, peer);
     if (!byPeer(peer)) lobbyPeers.add(peer);
     lastSent.delete(peer);
     schedule();
-  });
+  };
+  net.onJoin(greet);
   net.onLeave((peer) => {
     lobbyPeers.delete(peer);
     lastSent.delete(peer);
     const p = byPeer(peer);
     if (p) { p.online = false; p.peer = null; fixVip(); room.game?.onLeave?.(p.id); schedule(); }
   });
-  net.onMessage(onMessage);
+  net.onMessage((m, from) => m?.t !== 'host' && onMessage(m, from)); // ignore greetings from other big screens
+  early.forEach(greet);
+  early.clear();
   // Reacts arrive often (Press Conference); keep them off the state path.
   schedule();
 }
